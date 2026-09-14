@@ -5,10 +5,6 @@ public class SimulationManager : MonoBehaviour
 {
     public SimulationConnection connection;
 
-    // Pausa entre cada paso (doctor o ambiente), en segundos.
-    // No incluye el tiempo que tarda la animación de movimiento del doctor,
-    // eso ya lo maneja SimulationRenderer.RenderResponse antes de que este
-    // script pida el siguiente paso.
     public float delayBetweenSteps = 1f;
 
     [Header("Pantallas de fin")]
@@ -26,7 +22,6 @@ public class SimulationManager : MonoBehaviour
         HideEndPanels();
     }
 
-    // Conecta esto a un botón de "Play"/"Iniciar automático"
     public void OnClickStartAutoPlay()
     {
         if (isPlaying) return;
@@ -42,7 +37,6 @@ public class SimulationManager : MonoBehaviour
         loopCoroutine = StartCoroutine(AutoPlayLoop());
     }
 
-    // SimulationConnection llama este método al recibir un estado final.
     public void HandleGameStatus(string gameStatus)
     {
         if (gameStatus != "victory" && gameStatus != "defeat")
@@ -96,7 +90,7 @@ public class SimulationManager : MonoBehaviour
         }
     }
 
-    // Conecta esto a un botón de "Pausa"
+
     public void OnClickStopAutoPlay()
     {
         isPlaying = false;

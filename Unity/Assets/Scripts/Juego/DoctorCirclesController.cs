@@ -1,4 +1,3 @@
-// DoctorCirclesController.cs — crea/borra los círculos de los doctores SIN turno
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,7 +5,7 @@ public class DoctorCirclesController : MonoBehaviour
 {
     public SimulationConnection connection;
     public GameObject doctorCirclePrefab;
-    public Transform circlesContainer; // con Horizontal Layout Group, spacing negativo
+    public Transform circlesContainer; 
 
     private Dictionary<int, GameObject> circles = new Dictionary<int, GameObject>();
 

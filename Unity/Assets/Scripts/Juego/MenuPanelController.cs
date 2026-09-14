@@ -38,7 +38,7 @@ public class MenuPanelController : MonoBehaviour
         slideCoroutine = StartCoroutine(SlideMenuDown());
     }
 
-    // Conecta este método al botón MainMenu del panel de pausa.
+    
     public void OnClickMainMenu()
     {
         if (hourglassButton != null)

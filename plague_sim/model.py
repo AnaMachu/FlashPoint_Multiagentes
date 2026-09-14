@@ -1,4 +1,4 @@
-"""Main model for the PlaguePoint simulation."""
+# Modelo principal de la simulación PlaguePoint.
 
 from mesa import Model
 from mesa.datacollection import DataCollector
@@ -8,7 +8,7 @@ from .agents import PlagueDoctorAgent
 from .entities import Door, POI, Patient, RatKing, RatSwarm, Wall
 
 def model_result(model):
-    """Return a simple result label for DataCollector and batch_run."""
+    # Devuelve una etiqueta simple de resultado para DataCollector y batch_run.
     if not model.game_over:
         return "running"
     return "victory" if model.game_won else "defeat"
@@ -31,7 +31,7 @@ def patients_in_pool(model):
 
 
 class PlagueSimulationModel(Model):
-    """Store the board, entities, and global game rules."""
+    # Almacena el tablero, las entidades y las reglas globales del juego.
 
     BOARD_WIDTH = 10
     BOARD_HEIGHT = 8
@@ -51,7 +51,7 @@ class PlagueSimulationModel(Model):
         (0, -1),
     )
 
-    # Fixed Family-mode starting positions for this board.
+    # Posiciones iniciales fijas del modo familiar para este tablero.
     INITIAL_RAT_KING_POSITIONS = (
         (2, 3), (2, 2), (3, 3), (3, 2), (4, 4),
         (4, 3), (5, 3), (6, 6), (6, 5), (7, 5),
@@ -89,7 +89,7 @@ class PlagueSimulationModel(Model):
         strategy="skip",
         num_agents=1,
     ):
-        # Mesa 3.5 accepts rng and exposes self.random for reproducible choices.
+        # Mesa 3.5 acepta rng y expone self.random para elecciones reproducibles.
         super().__init__(rng=seed)
 
         self.width = self.BOARD_WIDTH
@@ -97,7 +97,7 @@ class PlagueSimulationModel(Model):
         self.seed = seed
         self.grid = MultiGrid(self.width, self.height, torus=False)
 
-        # Walls and Doors live between cells, not inside the MultiGrid.
+        # Los muros y las puertas están entre celdas, no dentro de MultiGrid.
         self.boundaries = {}
         self.boundary_ids = {}
         self.next_boundary_id = 1
@@ -124,9 +124,9 @@ class PlagueSimulationModel(Model):
 
         self.poi_pool = []
 
-        # DataCollector keeps the variables used by Mesa batch_run.
-        # Only model-level reporters are used here so one batch run produces
-        # one row per simulation step instead of one row per agent.
+        # DataCollector conserva las variables usadas por batch_run de Mesa.
+        # Solo se usan reporteros del modelo para que cada ejecución por lotes
+        # produzca una fila por paso de simulación en lugar de una por agente.
         self.datacollector = DataCollector(
             model_reporters={
                 "result": model_result,
@@ -149,20 +149,20 @@ class PlagueSimulationModel(Model):
         self._setup_initial_doctors()
         self.events = []
 
-        # Store the initial state as step 0.
+        # Guarda el estado inicial como paso 0.
         self.datacollector.collect(self)
 
     # ==========================================================
-    # House boundaries
+    # Límites de la casa
     # ==========================================================
 
     @staticmethod
     def edge_key(cell_a, cell_b):
-        """Return the same dictionary key regardless of cell order."""
+        # Devuelve la misma clave de diccionario sin importar el orden de las celdas.
         return tuple(sorted((cell_a, cell_b)))
 
     def add_wall(self, cell_a, cell_b):
-        """Place a Wall between two neighboring cells."""
+        # Coloca un muro entre dos celdas vecinas.
         key = self.edge_key(cell_a, cell_b)
         self.boundaries[key] = Wall()
         self.boundary_ids.setdefault(key, self.next_boundary_id)
@@ -170,7 +170,7 @@ class PlagueSimulationModel(Model):
             self.next_boundary_id += 1
 
     def add_door(self, cell_a, cell_b, is_open=False):
-        """Place a Door, replacing a Wall on the same edge if needed."""
+        # Coloca una puerta y reemplaza el muro del mismo borde si es necesario.
         key = self.edge_key(cell_a, cell_b)
         self.boundaries[key] = Door(is_open)
         self.boundary_ids.setdefault(key, self.next_boundary_id)
@@ -178,15 +178,15 @@ class PlagueSimulationModel(Model):
             self.next_boundary_id += 1
 
     def get_boundary_id(self, cell_a, cell_b):
-        """Return the persistent Unity ID for a wall or door."""
+        # Devuelve el ID persistente de Unity para un muro o una puerta.
         return self.boundary_ids[self.edge_key(cell_a, cell_b)]
 
     def get_boundary(self, cell_a, cell_b):
-        """Return the Wall, Door, or None between two cells."""
+        # Devuelve el muro, la puerta o None entre dos celdas.
         return self.boundaries.get(self.edge_key(cell_a, cell_b))
 
     def are_neighbors(self, cell_a, cell_b):
-        """Return True only for orthogonally adjacent board cells."""
+        # Devuelve True solo para celdas ortogonalmente adyacentes del tablero.
         if not self.is_inside_board(cell_a) or not self.is_inside_board(cell_b):
             return False
 
@@ -195,7 +195,7 @@ class PlagueSimulationModel(Model):
         return x_distance + y_distance == 1
 
     def can_cross(self, cell_a, cell_b):
-        """Return whether an adjacent edge can currently be crossed."""
+        # Indica si actualmente se puede cruzar un borde adyacente.
         if not self.are_neighbors(cell_a, cell_b):
             return False
 
@@ -203,7 +203,7 @@ class PlagueSimulationModel(Model):
         return boundary is None or boundary.is_passable
 
     def damage_boundary(self, cell_a, cell_b):
-        """Damage one Wall or Door and return structural damage added."""
+        # Daña un muro o una puerta y devuelve el daño estructural añadido.
         boundary = self.get_boundary(cell_a, cell_b)
 
         if boundary is None:
@@ -242,7 +242,7 @@ class PlagueSimulationModel(Model):
                 destroyed=True,
             )
 
-        # Only walls add to the building's 24 structural damage points.
+        # Solo los muros suman puntos al daño estructural de 24 de la casa.
         if isinstance(boundary, Wall):
             self.house_damage += damage_added
             self.check_game_end()
@@ -290,7 +290,7 @@ class PlagueSimulationModel(Model):
             self.add_door(cell_a, cell_b, is_open=False)
 
     # ==========================================================
-    # Board and cell queries
+    # Consultas del tablero y de las celdas
     # ==========================================================
 
     def is_inside_board(self, position):
@@ -298,16 +298,16 @@ class PlagueSimulationModel(Model):
         return 0 <= x < self.width and 0 <= y < self.height
 
     def is_interior_position(self, position):
-        """Return True only for cells inside the house."""
+        # Devuelve True solo para celdas dentro de la casa.
         x, y = position
         return 1 <= x <= 8 and 1 <= y <= 6
 
     def is_exterior_position(self, position):
-        """Return True for valid board cells outside the house."""
+        # Devuelve True para celdas válidas del tablero fuera de la casa.
         return self.is_inside_board(position) and not self.is_interior_position(position)
 
     def get_neighbors(self, position):
-        """Return orthogonal neighbors that are still on the board."""
+        # Devuelve los vecinos ortogonales que siguen dentro del tablero.
         x, y = position
         possible = (
             (x + 1, y),
@@ -318,31 +318,31 @@ class PlagueSimulationModel(Model):
         return [cell for cell in possible if self.is_inside_board(cell)]
 
     def get_entity(self, position, entity_type):
-        """Return the first matching entity in a cell, or None."""
+        # Devuelve la primera entidad coincidente de una celda o None.
         return next((entity for entity in self.grid.get_cell_list_contents([position]) if isinstance(entity, entity_type)), None)
 
     def random_interior_position(self):
-        """Equivalent to rolling the 8 by 6 coordinates of the board."""
+        # Equivale a lanzar las coordenadas de un tablero de 8 por 6.
         return (
             self.random.randrange(1, 9),
             self.random.randrange(1, 7),
         )
 
     # ==========================================================
-    # Fixed game setup
+    # Configuración fija del juego
     # ==========================================================
 
     def _setup_initial_entities(self):
-        """Place the fixed starting RatKings and POIs."""
+        # Coloca los RatKings y POI iniciales fijos.
         for position in self.INITIAL_RAT_KING_POSITIONS:
             self.create_rat_king(position)
 
-        # The POI positions are fixed, but their hidden contents are shuffled.
+        # Las posiciones de los POI son fijas, pero su contenido oculto se mezcla.
         for position in self.INITIAL_POI_POSITIONS:
             self.create_poi(position, self.poi_pool.pop())
 
     def _setup_initial_doctors(self):
-        """Create Doctors at exterior entrances."""
+        # Crea los doctores en las entradas exteriores.
         for i in range(self.num_agents):
             doctor = PlagueDoctorAgent(
                 self,
@@ -353,7 +353,7 @@ class PlagueSimulationModel(Model):
             self.doctors.append(doctor)
 
     # ==========================================================
-    # Infestation
+    # Infestación
     # ==========================================================
 
     def create_rat_swarm(self, position):
@@ -416,7 +416,7 @@ class PlagueSimulationModel(Model):
         return swarm
 
     def promote_rat_swarm(self, swarm):
-        """Replace a RatSwarm with a RatKing in the same cell."""
+        # Reemplaza un RatSwarm por un RatKing en la misma celda.
         position = swarm.pos
         swarm_id = swarm.unique_id
         self.remove_infestation(swarm, emit_event=False)
@@ -433,7 +433,7 @@ class PlagueSimulationModel(Model):
         return rat_king
 
     def add_infestation(self, position):
-        """Apply Empty -> Swarm -> King -> Outbreak."""
+        # Aplica Vacía -> Enjambre -> Rey -> Brote.
         infestation = self.get_entity(position, (RatSwarm, RatKing))
 
         if infestation is None:
@@ -446,12 +446,12 @@ class PlagueSimulationModel(Model):
         return infestation
 
     def spawn_round_infestation(self):
-        """Advance infestation once at a random interior coordinate."""
+        # Avanza la infestación una vez en una coordenada interior aleatoria.
         position = self.random_interior_position()
         return position, self.add_infestation(position)
 
     def trigger_rat_king_outbreak(self, position):
-        """Start one four-direction outbreak from the original RatKing."""
+        # Inicia un brote en cuatro direcciones desde el RatKing original.
         self.emit_event("outbreak_started", x=position[0], y=position[1])
         for direction in self.DIRECTIONS:
             if self.game_over:
@@ -459,7 +459,7 @@ class PlagueSimulationModel(Model):
             self.spread_outbreak(position, direction)
 
     def spread_outbreak(self, position, direction):
-        """Spread one outbreak wave in one direction until it resolves."""
+        # Propaga una ola de brote en una dirección hasta que se resuelve.
         current = position
 
         while True:
@@ -476,50 +476,50 @@ class PlagueSimulationModel(Model):
 
             infestation = self.get_entity(target, (RatSwarm, RatKing))
 
-            # An outbreak creates a RatKing directly in an empty cell.
+            # Un brote crea directamente un RatKing en una celda vacía.
             if infestation is None:
                 self.create_rat_king(target)
                 return
 
-            # A RatSwarm is promoted to RatKing and stops this direction.
+            # Un RatSwarm asciende a RatKing y detiene esta dirección.
             if isinstance(infestation, RatSwarm):
                 self.promote_rat_swarm(infestation)
                 return
 
-            # A RatKing carries the shockwave onward in the same direction.
+            # Un RatKing continúa la onda expansiva en la misma dirección.
             current = target
 
     def resolve_outbreak_boundary(self, current, target):
-        """Resolve a Wall or Door hit and return whether the wave continues."""
+        # Resuelve un impacto contra un muro o una puerta e indica si continúa la ola.
         boundary = self.get_boundary(current, target)
 
         if boundary is None:
             return True
 
         if isinstance(boundary, Wall):
-            # A wall already destroyed before this wave can be crossed.
+            # Un muro destruido antes de esta ola se puede cruzar.
             if boundary.is_destroyed:
                 return True
 
-            # Hitting a wall always stops this wave, even if this hit destroys it.
+            # Golpear un muro siempre detiene esta ola, aunque el impacto lo destruya.
             self.damage_boundary(current, target)
             return False
 
-        # A Door that was already destroyed behaves as an open passage.
+        # Una puerta destruida se comporta como un paso abierto.
         if boundary.is_destroyed:
             return True
 
-        # An open Door is destroyed, but the shockwave passes through it.
+        # Una puerta abierta se destruye, pero la onda expansiva la atraviesa.
         if boundary.is_open:
             self.damage_boundary(current, target)
             return True
 
-        # A closed Door is destroyed and absorbs this outbreak direction.
+        # Una puerta cerrada se destruye y absorbe esta dirección del brote.
         self.damage_boundary(current, target)
         return False
 
     def resolve_flashover(self):
-        """Promote RatSwarms adjacent to RatKings until no chain remains."""
+        # Asciende los RatSwarm adyacentes a RatKings hasta que no queden cadenas.
         king_positions = [
             entity.pos
             for entity in self.agents
@@ -545,7 +545,7 @@ class PlagueSimulationModel(Model):
                     king_positions.append(new_king.pos)
 
     def remove_exterior_rat_kings(self):
-        """Remove outbreak RatKings that ended outside the house."""
+        # Elimina los RatKings de brotes que terminaron fuera de la casa.
         for entity in list(self.agents):
             if (
                 isinstance(entity, RatKing)
@@ -555,11 +555,11 @@ class PlagueSimulationModel(Model):
                 self.remove_infestation(entity)
 
     # ==========================================================
-    # POIs and Patients
+    # POI y pacientes
     # ==========================================================
 
     def create_poi_pool(self):
-        """Create and shuffle the finite 10-patient, 5-empty POI pool."""
+        # Crea y mezcla el conjunto finito de 10 pacientes y 5 POI vacíos.
         self.poi_pool = [True] * self.TOTAL_PATIENTS
         self.poi_pool += [False] * self.TOTAL_EMPTY_POIS
         self.random.shuffle(self.poi_pool)
@@ -588,29 +588,29 @@ class PlagueSimulationModel(Model):
         poi.remove()
 
     def place_poi(self, position):
-        """Place one POI if the target does not already contain a POI."""
+        # Coloca un POI si el objetivo todavía no contiene otro POI.
         if not self.poi_pool or not self.is_interior_position(position):
             return None
 
-        # Family rules reroll if a POI already occupies the target cell.
+        # Las reglas familiares vuelven a tirar si ya hay un POI en la celda objetivo.
         if self.get_entity(position, POI) is not None:
             return None
 
-        # A new POI removes infestation from its target first.
+        # Un POI nuevo elimina primero la infestación de su objetivo.
         infestation = self.get_entity(position, (RatSwarm, RatKing))
         if infestation is not None:
             self.remove_infestation(infestation)
 
         poi = self.create_poi(position, self.poi_pool.pop())
 
-        # A POI placed under a Doctor is revealed immediately.
+        # Un POI colocado bajo un doctor se revela inmediatamente.
         if any(doctor.pos == position for doctor in self.doctors):
             self.reveal_poi(poi)
 
         return poi
 
     def spawn_round_poi(self):
-        """Roll until one legal POI target is found."""
+        # Repite la tirada hasta encontrar un objetivo legal para el POI.
         if not self.poi_pool:
             return None
 
@@ -623,7 +623,7 @@ class PlagueSimulationModel(Model):
             return self.place_poi(position)
 
     def count_active_pois(self):
-        """Count unidentified POIs and all patients still in active play."""
+        # Cuenta los POI no identificados y todos los pacientes aún activos.
         poi_count = sum(
             isinstance(entity, POI) and entity.pos is not None
             for entity in self.agents
@@ -634,7 +634,7 @@ class PlagueSimulationModel(Model):
             for entity in self.agents
         )
 
-        # Carried Patients stay active even though they are removed from the grid.
+        # Los pacientes transportados siguen activos aunque se retiren de la cuadrícula.
         carried_count = sum(
             doctor.carried_patient is not None
             for doctor in self.doctors
@@ -643,12 +643,12 @@ class PlagueSimulationModel(Model):
         return poi_count + patient_count + carried_count
 
     def replenish_pois(self):
-        """Replenish until three POI/Patients are active or the pool is empty."""
+        # Repone hasta que haya tres POI o pacientes activos o se vacíe el conjunto.
         while self.poi_pool and self.count_active_pois() < self.ACTIVE_POIS_TARGET:
             self.spawn_round_poi()
 
     def reveal_poi(self, poi):
-        """Reveal a POI and create a Patient only if it contains one."""
+        # Revela un POI y crea un paciente solo si contiene uno.
         position = poi.pos
         has_patient = poi.has_patient
         self.emit_event(
@@ -738,13 +738,13 @@ class PlagueSimulationModel(Model):
         return True
 
     def resolve_rat_king_cell(self, position):
-        """Resolve Patients and POIs when a RatKing appears in a cell."""
+        # Resuelve pacientes y POI cuando aparece un RatKing en una celda.
         for doctor in self.doctors:
             if doctor.pos != position:
                 continue
             self.knock_down_doctor(doctor)
 
-        # More than one revealed Patient can share a MultiGrid cell.
+        # Más de un paciente revelado puede compartir una celda de MultiGrid.
         patients = [
             entity
             for entity in self.grid.get_cell_list_contents([position])
@@ -763,7 +763,7 @@ class PlagueSimulationModel(Model):
             self.remove_poi(poi, emit_event=True)
 
     def knock_down_doctor(self, doctor):
-        """Move a Doctor from a RatKing cell to the nearest exterior exit."""
+        # Mueve un doctor desde una celda con RatKing hasta la salida exterior más cercana.
         if doctor.carried_patient is not None:
             self.kill_patient(doctor.carried_patient)
 
@@ -788,11 +788,11 @@ class PlagueSimulationModel(Model):
         )
 
     # ==========================================================
-    # Environment phase and game state
+    # Fase de entorno y estado del juego
     # ==========================================================
 
     def run_environment_phase(self):
-        """Run Advance Infestation, Flashover, cleanup, and POI replenishment."""
+        # Ejecuta el avance de infestación, el flashover, la limpieza y la reposición de POI.
         if self.game_over:
             return
 
@@ -832,7 +832,7 @@ class PlagueSimulationModel(Model):
             self.finish_game(True, "rescued_7")
 
     def get_statistics(self):
-        """Return a summary, including hidden counts for game statistics."""
+        # Devuelve un resumen, incluidos los recuentos ocultos de las estadísticas.
         patients_on_board = sum(
             isinstance(entity, Patient) and entity.pos is not None
             for entity in self.agents
@@ -868,7 +868,7 @@ class PlagueSimulationModel(Model):
         }
 
     def step_doctor_action(self):
-        """Execute exactly one action of the active Doctor internally."""
+        # Ejecuta internamente exactamente una acción del doctor activo.
         if self.phase != "doctor":
             raise ValueError("Current phase is not doctor.")
 
@@ -904,7 +904,7 @@ class PlagueSimulationModel(Model):
             self.phase = "finished"
 
     def step_doctor(self, clear_events=True):
-        """Execute the complete turn of the active Doctor."""
+        # Ejecuta el turno completo del doctor activo.
         if clear_events:
             self.events = []
 
@@ -921,7 +921,7 @@ class PlagueSimulationModel(Model):
         return list(self.events)
 
     def step_environment(self, clear_events=True):
-        """Execute the complete environmental phase."""
+        # Ejecuta la fase de entorno completa.
         if clear_events:
             self.events = []
 
@@ -949,7 +949,7 @@ class PlagueSimulationModel(Model):
         return list(self.events)
 
     def step_complete_turn(self):
-        """Finish the current Doctor turn and its environmental phase."""
+        # Finaliza el turno actual del doctor y su fase de entorno.
         self.events = []
 
         if self.game_over:
@@ -965,17 +965,17 @@ class PlagueSimulationModel(Model):
         return list(self.events)
 
     def step(self):
-        """Run one complete turn and collect its resulting model state."""
+        # Ejecuta un turno completo y recopila el estado resultante del modelo.
         events = self.step_complete_turn()
         self.datacollector.collect(self)
         return events
 
-    # ==========================================================
-    # Events
-    # ==========================================================
+    
+    # Eventos
+
 
     def emit_event(self, event_type, **data):
-        """Resgister an event in the simulation."""
+        # Registra un evento en la simulación.
         event = {"sequence": len(self.events) + 1, "type": event_type}
         event.update(data)
         self.events.append(event)

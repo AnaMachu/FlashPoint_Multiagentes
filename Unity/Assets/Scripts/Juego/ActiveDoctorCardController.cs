@@ -1,4 +1,3 @@
-// ActiveDoctorCardController.cs — la única card grande, siempre visible
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -10,6 +9,7 @@ public class ActiveDoctorCardController : MonoBehaviour
     public TMP_Text idText;
     public Image[] actionPointImages;
 
+   // Actualizala tarjeta a partir del último snapshot completo del estado 
     public void UpdateActiveCard()
     {
         if (connection.currentResponse == null || connection.currentResponse.state == null)
@@ -36,12 +36,13 @@ public class ActiveDoctorCardController : MonoBehaviour
 
                 UpdateActionPoints(state.doctors[i].action_points);
 
-                return;
+                return;  // Ya se encontró y actualizó al doctor activo.
+
             }
         }
+
     }
 
-    // Actualiza la card mientras Unity reproduce los eventos de un turno.
     public void UpdateFromEvent(SimulationEvent simulationEvent)
     {
         if (simulationEvent == null)
@@ -79,6 +80,7 @@ public class ActiveDoctorCardController : MonoBehaviour
         }
     }
 
+ // Traduce el ID numérico del doctor a un nombre de personaje para mostrar en el HUD.
     private string GetDoctorName(int doctorId)
     {
         switch (doctorId)
@@ -93,6 +95,7 @@ public class ActiveDoctorCardController : MonoBehaviour
         }
     }
 
+    // Enciende los primeros iconos de action points y apaga el resto.
     private void UpdateActionPoints(int currentAP)
     {
         if (actionPointImages == null)

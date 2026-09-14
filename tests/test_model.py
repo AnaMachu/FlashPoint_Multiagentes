@@ -3,6 +3,8 @@ import unittest
 from plague_sim.entities import Door, POI, Patient, RatKing, RatSwarm, Wall
 from plague_sim.model import PlagueSimulationModel
 from server import build_state
+""" LOS ARCHIVOS DE PRUEBA DEL FOLDER HAN SIDO IMPLEMENTADOS CON USO DE IA PARA GENERAR PRUEBAS UNITARIAS"""""
+
 
 
 class TestPlagueSimulationModel(unittest.TestCase):

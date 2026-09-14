@@ -4,6 +4,8 @@ from unittest.mock import patch
 
 from run_simulation import parse_arguments
 
+""" LOS ARCHIVOS DE PRUEBA DEL FOLDER HAN SIDO IMPLEMENTADOS CON USO DE IA PARA GENERAR PRUEBAS UNITARIAS"""""
+
 
 class TestRunSimulation(unittest.TestCase):
     def test_parse_arguments_accepts_random_strategy(self):

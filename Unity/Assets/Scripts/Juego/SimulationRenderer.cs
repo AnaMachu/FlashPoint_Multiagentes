@@ -450,7 +450,7 @@ public class SimulationRenderer : MonoBehaviour
         }
     }
 
-    // El círculo ya existe como hijo del prefab Doctor.
+    
     public static void SetDoctorCircleActive(
         GameObject doctorObject,
         bool isActive
@@ -528,7 +528,7 @@ public class SimulationRenderer : MonoBehaviour
             yield break;
         }
 
-        // Start walking animation before movement
+        // empieza la animación de caminar al moverse
         animator.SetBool("IsWalking", true);
         animator.Play("Base Layer.Armature|Walk_Formal_Loop", 0, 0f);
 
@@ -589,7 +589,7 @@ public class SimulationRenderer : MonoBehaviour
                 }
                 else
                 {
-                    // Si ya existe, solo actualizamos su posición
+                    // actualiza posicion
                     doctors[id].transform.position = posicion;
                 }
             }

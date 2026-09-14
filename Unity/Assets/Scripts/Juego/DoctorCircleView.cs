@@ -1,4 +1,4 @@
-// DoctorCircleView.cs — vive en cada círculo individual
+
 using UnityEngine;
 
 public class DoctorCircleView : MonoBehaviour

@@ -3,22 +3,19 @@ using UnityEngine;
 
 public class HourglassToggleButton : MonoBehaviour
 {
-    // El loop que este botón controla
-    public SimulationManager simulationManager;
 
-    // El objeto que tiene la imagen del reloj de arena (puede ser este mismo GameObject)
+    public SimulationManager simulationManager;
     public RectTransform hourglassTransform;
 
-    // Cuánto tarda en girar, en segundos
+    // Cuánto tarda en girar
     public float rotationDuration = 0.25f;
 
-    // Ángulos: vertical = reloj "de pie" (play), horizontal = acostado (pausa)
+    // Ángulos
     private const float AnguloVertical = 0f;
     private const float AnguloHorizontal = 90f;
 
     private Coroutine rotacionEnCurso;
 
-    // Conecta este método al OnClick() del botón
     public void OnClickToggle()
     {
         if (simulationManager.isPlaying)

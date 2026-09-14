@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 from plague_sim.entities import Patient, RatKing, RatSwarm
 from plague_sim.model import PlagueSimulationModel
-
+""" LOS ARCHIVOS DE PRUEBA DEL FOLDER HAN SIDO IMPLEMENTADOS CON USO DE IA PARA GENERAR PRUEBAS UNITARIAS"""""
 
 class TestPlagueDoctorActions(unittest.TestCase):
     """Pruebas de las acciones que todas las estrategias comparten."""

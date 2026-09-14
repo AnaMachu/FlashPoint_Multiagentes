@@ -1,16 +1,18 @@
 using UnityEngine;
 using TMPro;
 
+// pacientes rescatados/muertos, daño acumulado a la casa y turno actual.
 public class HUDController : MonoBehaviour
 {
     public SimulationConnection connection;
 
     [Header("Global Stats")]
-    // Estos nombres coinciden con las referencias guardadas en la escena.
     public TMP_Text victimasRescatadasText;
     public TMP_Text victimasMuertasText;
     public TMP_Text danoCasaText;
     public TMP_Text turnoText;
+
+    // Refresca el HUD a partir del último estado disponible en la conexión.
 
     public void UpdateHUD()
     {
@@ -23,6 +25,8 @@ public class HUDController : MonoBehaviour
 
         UpdateStats(state);
     }
+
+    // Coloca cada estadística global del estado a su texto correspondiente.
 
     private void UpdateStats(SimulationState state)
     {

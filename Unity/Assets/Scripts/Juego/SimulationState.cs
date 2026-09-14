@@ -10,7 +10,7 @@ public class DoctorData
     public int x;
     public int y;
 
-    // Puntos de acción que todavía tiene disponibles
+    // Puntos de acción disponibles
     public int action_points;
 
     // -1 significa que no está cargando ningún paciente
@@ -19,7 +19,6 @@ public class DoctorData
 
 
 // Esta clase sirve para las entidades que solo necesitan ID y posición.
-// Por ejemplo: RatSwarm, RatKing, POI y Patient.
 [Serializable]
 public class EntityData
 {
@@ -67,26 +66,20 @@ public class DoorData
 }
 
 
-// Representa una acción que ocurrió durante la simulación.
-// No todos los eventos utilizan todos estos datos.
+// Representa una acción que ocurrió durante la simulación
 // Los campos que no se usen simplemente llegan con su valor por defecto.
 [Serializable]
 public class SimulationEvent
 {
-    // Orden en el que Unity debe reproducir los eventos
+    
     public int sequence;
-
-    // Nos dice qué ocurrió, por ejemplo:
-    // doctor_moved, door_opened, wall_damaged, etc.
     public string type;
 
     // ID de la entidad relacionada con el evento
     public int id;
 
-    // Doctor que realizó la acción cuando el evento lo requiere
     public int doctor_id;
 
-    // Algunos eventos pueden involucrar una segunda entidad
     public int other_id;
     public int poi_id;
     public int rat_swarm_id;
@@ -121,7 +114,7 @@ public class SimulationEvent
 [Serializable]
 public class SimulationState
 {
-    // Tamaño del tablero
+    
     public int width;
     public int height;
 
@@ -132,8 +125,6 @@ public class SimulationState
 
     // running, victory o defeat
     public string game_status;
-
-    // Contadores generales de la partida
     public int house_damage;
     public int patients_rescued;
     public int patients_killed;
@@ -141,7 +132,6 @@ public class SimulationState
     // Estrategia que está utilizando la simulación
     public string strategy;
 
-    // Todos los elementos que existen actualmente en el tablero
     public DoctorData[] doctors;
 
     public EntityData[] rat_swarms;
@@ -159,15 +149,12 @@ public class SimulationState
 [Serializable]
 public class SimulationResponse
 {
-    // Nos permite saber qué versión de la API estamos usando
     public string api_version;
 
     // Cambia cada vez que la simulación avanza
     public int state_version;
 
-    // Acciones que ocurrieron para llegar al nuevo estado
     public SimulationEvent[] events;
 
-    // Estado completo después de terminar esas acciones
     public SimulationState state;
 }

@@ -5,12 +5,9 @@ import mesa
 from .entities import Door, POI, Patient, RatKing, RatSwarm, Wall
 
 
+# Doctor que decide y ejecuta acciones sobre el tablero compartido.
 class PlagueDoctorAgent(mesa.Agent):
     """Doctor that decides and executes actions on the shared board."""
-
-    # ==========================================================
-    # GENERAL LOGIC
-    # ==========================================================
 
     MAX_ACTION_POINTS = 8
     WALL_BREAK_PENALTY = 4
@@ -47,7 +44,7 @@ class PlagueDoctorAgent(mesa.Agent):
         return True
 
     def get_transition_cost(self, current, target):
-        """Real AP cost of a normal move from the Doctor's current state."""
+        # Costo real en AP de un movimiento normal desde el estado actual del Doctor.
         if not self.model.are_neighbors(current, target):
             return float("inf")
 
@@ -69,7 +66,8 @@ class PlagueDoctorAgent(mesa.Agent):
         self.turn_completed = True
 
     def get_available_actions(self):
-        """Return legal actions the Doctor can currently afford."""
+         # Devuelve las acciones legales que el Doctor puede pagar actualmente.
+
         actions = []
         neighbors = sorted(self.model.get_neighbors(self.pos))
 
@@ -114,7 +112,7 @@ class PlagueDoctorAgent(mesa.Agent):
         ]
 
     def execute_action(self, action):
-        """Execute one legal action returned by a strategy."""
+         # Ejecuta una acción legal devuelta por una estrategia.
         kind, target = action
         can_drop_carried_patient = kind == "drop_patient" and target is None and self.carried_patient is not None
 
@@ -203,7 +201,7 @@ class PlagueDoctorAgent(mesa.Agent):
         return True
 
     # ==========================================================
-    # RANDOM STRATEGY
+    # REstrategia random
     # ==========================================================
 
     def step_random(self):
@@ -219,11 +217,11 @@ class PlagueDoctorAgent(mesa.Agent):
         return True
 
     # ==========================================================
-    # INTELLIGENT STRATEGY
+    # Estrategia inteligente
     # ==========================================================
 
     def get_tasks(self):
-        """Return every currently relevant objective visible to the Doctor."""
+        # Devuelve todos los objetivos relevantes actualmente visibles para el Doctor.
         if self.carried_patient is not None:
             tasks = [{"kind": "rescue_carried", "target": self.carried_patient}]
 
@@ -252,7 +250,7 @@ class PlagueDoctorAgent(mesa.Agent):
         return tasks
 
     def get_path_transition(self, current, target, carrying=False, cleared_edges=None):
-        """Return Dijkstra cost and actions needed to safely cross one neighboring edge."""
+        # Devuelve el costo de Dijkstra y las acciones necesarias para cruzar de forma segura una arista vecina.
         if not self.model.are_neighbors(current, target):
             return None
 
@@ -296,7 +294,7 @@ class PlagueDoctorAgent(mesa.Agent):
         }
 
     def dijkstra(self, start, carrying=False, cleared_edges=None):
-        """Calculate the cheapest weighted route from start to every board cell."""
+         # Calcula la ruta ponderada más barata desde el inicio hasta cada celda del tablero.
         scores = {start: 0}
         ap_costs = {start: 0}
         penalties = {start: 0}
@@ -335,7 +333,7 @@ class PlagueDoctorAgent(mesa.Agent):
         }
 
     def reconstruct_plan(self, search, target):
-        """Recover the executable action sequence for one Dijkstra destination."""
+         # Recupera la secuencia de acciones ejecutable para un destino de Dijkstra.
         if target not in search["scores"]:
             return None
 
@@ -353,7 +351,8 @@ class PlagueDoctorAgent(mesa.Agent):
         return plan
 
     def get_cleared_edges(self, plan, start):
-        """Return doors opened and walls destroyed by a completed hypothetical route."""
+         # Devuelve las puertas abiertas y los muros destruidos por una ruta hipotética completada.
+
         cleared_edges = set()
         current = start
 
@@ -366,7 +365,6 @@ class PlagueDoctorAgent(mesa.Agent):
         return cleared_edges
 
     def board_is_controlled(self):
-        """A board is controlled while RatKings stay within the configured limit."""
         rat_kings = sum(
             1 for entity in self.model.agents
             if isinstance(entity, RatKing) and entity.pos is not None
@@ -374,13 +372,13 @@ class PlagueDoctorAgent(mesa.Agent):
         return rat_kings <= self.CONTROLLED_RAT_KING_LIMIT
 
     def get_task_bonus(self, kind):
-        """Favor reaching an exit with a revealed or carried Patient."""
+         # Favorece llegar a una salida con un Patient revelado o cargado.
         if kind in ("rescue", "rescue_carried") and self.board_is_controlled():
             return self.RESCUE_BONUS
         return 0
 
     def get_treatment_transition(self, position, infestation):
-        """Return actions and cost needed to treat an infestation from one position."""
+         # Devuelve las acciones y el costo necesarios para tratar una infestación desde una posición.
         if position != infestation.pos and not self.model.are_neighbors(position, infestation.pos):
             return None
 
@@ -413,7 +411,7 @@ class PlagueDoctorAgent(mesa.Agent):
         }
 
     def get_claim_penalty(self, task):
-        """Penalize targets already selected by other intelligent Doctors."""
+        # Penaliza objetivos ya seleccionados por otros Doctors inteligentes.
         claimed_by_others = 0
 
         for doctor in self.model.doctors:
@@ -429,7 +427,7 @@ class PlagueDoctorAgent(mesa.Agent):
         return claimed_by_others * self.TARGET_CLAIM_PENALTY
 
     def evaluate_task(self, task, normal_search=None):
-        """Add Dijkstra cost, utility and an executable first-phase plan to a task."""
+        # Agrega a una tarea el costo de Dijkstra, la utilidad y un plan ejecutable de primera fase.
         kind = task["kind"]
         target = task["target"]
 
@@ -555,7 +553,7 @@ class PlagueDoctorAgent(mesa.Agent):
         return evaluated
 
     def choose_task(self):
-        """Choose the task with the lowest Dijkstra weighted cost."""
+        # Elige la tarea con el menor costo ponderado de Dijkstra.
         tasks = self.get_tasks()
 
         if not tasks:
@@ -590,7 +588,7 @@ class PlagueDoctorAgent(mesa.Agent):
         return task["target"].pos is not None
 
     def step_intelligent(self):
-        """Choose a coordinated low-cost task and execute one planned action."""
+        # Elige una tarea coordinada de bajo costo y ejecuta una acción planeada.
         if self.recalculate_task or not self.task_is_valid(self.current_task):
             self.current_task = self.choose_task()
             self.recalculate_task = False
@@ -616,8 +614,8 @@ class PlagueDoctorAgent(mesa.Agent):
             self.end_turn()
             return False
 
-        # If the next planned action is currently too expensive,
-        # keep the target reserved and continue it next turn.
+       # Si la siguiente acción planeada resulta actualmente demasiado costosa,
+        # se mantiene el objetivo reservado y se continúa en el siguiente turno
         if action not in self.get_available_actions():
             self.end_turn()
             return False
@@ -634,9 +632,7 @@ class PlagueDoctorAgent(mesa.Agent):
 
         return True
 
-    # ==========================================================
-    # STRATEGY DISPATCH
-    # ==========================================================
+
 
     def step(self):
         if self.strategy == "skip":

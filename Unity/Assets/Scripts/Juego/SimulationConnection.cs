@@ -6,16 +6,14 @@ using UnityEngine.Networking;
 public class SimulationConnection : MonoBehaviour
 {
     // Dirección donde está corriendo el servidor de Python/Mesa.
-    // Si después usan otro puerto, solo cambienlo aquí
     public string baseUrl = "http://127.0.0.1:8585";
 
     // Aquí guardamos la última respuesta completa que llegó de Python.
     // Incluye tanto los eventos como el estado final.
     public SimulationResponse currentResponse;
-   // Referencia al script que dibuja el estado en el tablero
+   
     public SimulationRenderer simRenderer; 
 
-    // Referencias nuevas para la UI
     public HUDController hudController;
     public ActiveDoctorCardController activeDoctorCard;
     [HideInInspector] public CameraTurnFocus cameraTurnFocus;
@@ -32,14 +30,11 @@ public class SimulationConnection : MonoBehaviour
 
     }
 
-    // Agrega el controlador a la cámara principal si todavía no está presente.
-    // Así no es necesario modificar la escena mientras se está trabajando en ella.
     private void ConfigureCameraFocus()
     {
         Camera sceneCamera = Camera.main;
 
-        // La escena actual no usa la etiqueta MainCamera, así que tomamos
-        // la primera cámara disponible como respaldo.
+    
         if (sceneCamera == null)
         {
             sceneCamera = FindAnyObjectByType<Camera>();
@@ -74,9 +69,6 @@ public class SimulationConnection : MonoBehaviour
         return SendRequest("/state", UnityWebRequest.kHttpVerbGET);
     }
 
-
-    // Estas tres funciones pueden conectarse directamente a botones de Unity.
-    // El servidor decide todas las acciones; Unity solo solicita una fase.
     public IEnumerator ResetSimulation(string strategy = "intelligent", int numAgents = 6, int seed = 25)
     {
         ResetRequest reset = new ResetRequest();

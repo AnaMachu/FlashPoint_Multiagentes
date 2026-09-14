@@ -1,7 +1,5 @@
 using UnityEngine;
-
-// Enfoca al doctor activo durante su turno y vuelve a la vista general
-// cuando empieza la fase de ambiente.
+// sigue al doctor que está en turno, hace focus sobre eventos ambientales
 public class CameraTurnFocus : MonoBehaviour
 {
     public SimulationConnection connection;
@@ -36,7 +34,10 @@ public class CameraTurnFocus : MonoBehaviour
     private Vector3 environmentPosition;
 
     void Awake()
+
     {
+        // Guarda la pose original de la cámara para poder volver a ella después
+
         sceneCamera = GetComponent<Camera>();
 
         originalPosition = transform.position;
@@ -52,13 +53,13 @@ public class CameraTurnFocus : MonoBehaviour
     void LateUpdate()
     {
         SimulationState state = GetCurrentState();
-
+        //  focus ambiental
         if (isFocusingEnvironment && state != null)
         {
             FocusOnEnvironment(state);
             return;
         }
-
+        // seguir al doctor en turno
         if (isFollowingDoctor && state != null)
         {
             GameObject activeDoctor = GameObject.Find(
@@ -112,6 +113,8 @@ public class CameraTurnFocus : MonoBehaviour
         isFocusingEnvironment = false;
     }
 
+    // Mueve la cámara hacia el doctor activo y aplica el zoom .
+
     private void FocusOnDoctor(Vector3 doctorPosition, SimulationState state)
     {
         Vector3 boardCenter = GetBoardCenter(state);
@@ -124,8 +127,7 @@ public class CameraTurnFocus : MonoBehaviour
             maxDepthDisplacement
         );
 
-        // Conservamos el ángulo original de la casa. Solo desplazamos la
-        // vista ligeramente hacia el doctor y con límites seguros.
+        
         transform.position = Vector3.SmoothDamp(
             transform.position,
             desiredPosition,
@@ -165,8 +167,7 @@ public class CameraTurnFocus : MonoBehaviour
         );
     }
 
-    // Mantiene la composición de la cámara original y solo la desplaza
-    // parcialmente hacia el médico. Así no sale de los límites de la casa.
+    
     public static Vector3 CalculateFollowPosition(
         Vector3 originalPosition,
         Vector3 boardCenter,
